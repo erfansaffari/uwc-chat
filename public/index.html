@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UWC Terminal Chat</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="scanlines"></div>
+    <div class="noise"></div>
+    <main class="terminal">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand__prompt">uwc@chat</span>
+          <span class="brand__cursor">_</span>
+        </div>
+        <div class="status" id="status">offline</div>
+      </header>
+
+      <section class="pane">
+        <aside class="sidebar">
+          <h2>public rooms</h2>
+          <ul id="room-list" class="room-list"></ul>
+          <div class="divider"></div>
+          <div class="hint">
+            <p>Pick a room or create one.</p>
+            <p>No logins, no history after restart.</p>
+          </div>
+        </aside>
+
+        <section class="chat">
+          <div class="chat__controls" id="controls">
+            <div class="controls-header">
+              <span class="controls-title">session setup</span>
+              <button class="ghost-button" type="button" id="toggle-controls">hide</button>
+            </div>
+            <label class="input-line">
+              <span>name$</span>
+              <input id="name" type="text" maxlength="24" placeholder="choose handle" />
+            </label>
+            <label class="input-line">
+              <span>room$</span>
+              <input id="room" type="text" maxlength="32" placeholder="room name" />
+            </label>
+            <label class="checkbox">
+              <input id="public-room" type="checkbox" checked />
+              <span>public room</span>
+            </label>
+            <div class="buttons">
+              <button id="set-name">set name</button>
+              <button id="join-room">join / create</button>
+            </div>
+            <div class="quick-help">
+              <span>commands:</span>
+              <span>/help · /join · /name · /public · /rooms · /clear</span>
+            </div>
+          </div>
+
+          <div class="chat__log" id="log">
+            <div id="log-lines" class="log-lines"></div>
+            <form class="chat__input chat__input--inline" id="chat-form">
+              <span class="prompt">&gt;</span>
+              <div class="input-wrap">
+                <div
+                  id="message"
+                  class="terminal-input"
+                  contenteditable="true"
+                  spellcheck="false"
+                  data-placeholder="type message..."
+                ></div>
+                <span id="fake-caret" class="fake-caret" aria-hidden="true">_</span>
+              </div>
+              <button type="submit">send</button>
+            </form>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,426 @@
+@import url("https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap");
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0f0d;
+  --bg-glow: #122218;
+  --panel: #0f1a14;
+  --panel-border: #1f3a2c;
+  --text: #c7f6d4;
+  --muted: #7ab58e;
+  --accent: #49f29a;
+  --accent-2: #2fbf8a;
+  --danger: #ff6b6b;
+  --shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "IBM Plex Mono", "Fira Code", "JetBrains Mono", monospace;
+  background: radial-gradient(circle at 20% 20%, var(--bg-glow), var(--bg));
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
+  z-index: 1;
+}
+
+.noise {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.terminal {
+  position: relative;
+  z-index: 3;
+  width: min(1100px, 100%);
+  height: min(90vh, 900px);
+  background: linear-gradient(180deg, rgba(10, 20, 15, 0.92), rgba(8, 12, 10, 0.98));
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow), 0 0 30px rgba(73, 242, 154, 0.12);
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(9, 20, 14, 0.9);
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+.brand__prompt {
+  color: var(--accent);
+}
+
+.brand__cursor {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--accent);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.status {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.pane {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 0;
+  height: 100%;
+}
+
+.sidebar {
+  padding: 20px;
+  border-right: 1px solid var(--panel-border);
+  background: rgba(9, 20, 14, 0.7);
+  overflow: auto;
+}
+
+.sidebar h2 {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.room-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.room-list li {
+  border: 1px solid transparent;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(10, 25, 17, 0.6);
+  transition: border 0.2s ease, transform 0.2s ease;
+}
+
+.room-list li:hover {
+  border-color: var(--accent-2);
+  transform: translateX(4px);
+}
+
+.room-list .count {
+  float: right;
+  color: var(--muted);
+}
+
+.divider {
+  height: 1px;
+  background: var(--panel-border);
+  margin: 16px 0;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.chat {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 20px;
+  gap: 16px;
+  min-height: 0;
+}
+
+.chat__controls {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: rgba(6, 14, 10, 0.7);
+}
+
+.chat__controls.is-collapsed {
+  grid-template-columns: 1fr;
+}
+
+.chat__controls.is-collapsed .input-line,
+.chat__controls.is-collapsed .checkbox,
+.chat__controls.is-collapsed .buttons,
+.chat__controls.is-collapsed .quick-help {
+  display: none;
+}
+
+.controls-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.controls-title {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.input-line {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.input-line span {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+}
+
+.input-line input {
+  flex: 1;
+  background: rgba(10, 24, 16, 0.8);
+  border: 1px solid rgba(73, 242, 154, 0.25);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text);
+  outline: none;
+  font-size: 1rem;
+}
+
+.input-line input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(73, 242, 154, 0.15);
+}
+
+.checkbox {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: none;
+  color: #02150c;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-transform: lowercase;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font-size: 0.95rem;
+}
+
+button,
+.ghost-button {
+  font-family: "VT323", "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+}
+
+.ghost-button {
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-transform: lowercase;
+}
+
+.quick-help {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quick-help span:first-child {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(73, 242, 154, 0.2);
+}
+
+.chat__log {
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 16px;
+  background: rgba(4, 10, 7, 0.85);
+  overflow-y: auto;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-shadow: 0 0 10px rgba(73, 242, 154, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.log-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chat__log,
+.sidebar,
+.chat__input,
+.chat__controls,
+.status {
+  font-family: "VT323", "IBM Plex Mono", monospace;
+  font-size: 1.05rem;
+}
+
+.log-line {
+  margin-bottom: 8px;
+}
+
+.log-line .timestamp {
+  color: var(--muted);
+  margin-right: 8px;
+}
+
+.log-line.system {
+  color: var(--accent-2);
+}
+
+.log-line.error {
+  color: var(--danger);
+}
+
+.chat__input {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: rgba(8, 16, 12, 0.8);
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.chat__input--inline {
+  margin-top: 8px;
+}
+
+.chat__input .prompt {
+  color: var(--accent);
+}
+
+.terminal-input {
+  min-height: 1.4em;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  caret-color: transparent;
+}
+
+.terminal-input:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+}
+
+.input-wrap {
+  position: relative;
+  min-height: 1.4em;
+}
+
+.fake-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--accent);
+  animation: blink 1s steps(2, start) infinite;
+  pointer-events: none;
+}
+
+@keyframes blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .pane {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .chat__controls {
+    grid-template-columns: 1fr;
+  }
+
+  .buttons {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
