@@ -136,6 +136,9 @@ wss.on("connection", (ws) => {
       leaveRoom(ws);
 
       const room = ensureRoom(roomName, data.publicRoom);
+      if (typeof data.publicRoom === "boolean") {
+        room.public = data.publicRoom;
+      }
       room.clients.add(ws);
       ws.meta.room = roomName;
 

@@ -18,6 +18,7 @@ let currentRoom = null;
 let currentName = null;
 let pendingJoin = null;
 let controlsCollapsed = false;
+let reconnectTimer;
 
 function connect() {
   const protocol = location.protocol === "https:" ? "wss" : "ws";
@@ -26,12 +27,14 @@ function connect() {
   ws.addEventListener("open", () => {
     statusEl.textContent = "online";
     statusEl.style.color = "var(--accent)";
+    restoreSession();
   });
 
   ws.addEventListener("close", () => {
     statusEl.textContent = "offline";
     statusEl.style.color = "var(--muted)";
-    setTimeout(connect, 1500);
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connect, 1500);
   });
 
   ws.addEventListener("message", (event) => {
@@ -54,6 +57,7 @@ function connect() {
 
     if (data.type === "hello") {
       currentName = data.name;
+      localStorage.setItem("uwc_name", currentName);
       appendLine("system", `name set to ${currentName}`);
       if (pendingJoin) {
         const room = pendingJoin;
@@ -66,6 +70,8 @@ function connect() {
 
     if (data.type === "joined") {
       currentRoom = data.room;
+      localStorage.setItem("uwc_room", currentRoom);
+      localStorage.setItem("uwc_public", String(data.publicRoom));
       appendLine("system", `you are now in ${currentRoom}`);
       setControlsCollapsed(true);
       return;
@@ -194,6 +200,30 @@ function requestJoin(roomName) {
   send({ type: "join", room, publicRoom: publicInput.checked });
 }
 
+function restoreSession() {
+  const savedName = localStorage.getItem("uwc_name");
+  const savedRoom = localStorage.getItem("uwc_room");
+  const savedPublic = localStorage.getItem("uwc_public");
+
+  if (savedName) {
+    nameInput.value = savedName;
+    currentName = savedName;
+    send({ type: "hello", name: savedName });
+  }
+
+  if (savedRoom) {
+    roomInput.value = savedRoom;
+    if (savedPublic !== null) {
+      publicInput.checked = savedPublic === "true";
+    }
+    pendingJoin = savedRoom;
+    if (savedName) {
+      send({ type: "join", room: savedRoom, publicRoom: publicInput.checked });
+      pendingJoin = null;
+    }
+  }
+}
+
 function handleCommand(raw) {
   const [cmd, ...rest] = raw.slice(1).split(" ");
   const arg = rest.join(" ").trim();
@@ -202,7 +232,7 @@ function handleCommand(raw) {
   if (command === "help") {
     appendLine(
       "system",
-      "commands: /help, /join <room>, /name <handle>, /public on|off, /rooms, /clear"
+      "commands: /help, /join <room>, /name <handle>, /public on|off, /rooms, /clear, /forget"
     );
     return true;
   }
@@ -244,6 +274,16 @@ function handleCommand(raw) {
 
   if (command === "clear") {
     logLinesEl.innerHTML = "";
+    return true;
+  }
+
+  if (command === "forget") {
+    localStorage.removeItem("uwc_name");
+    localStorage.removeItem("uwc_room");
+    localStorage.removeItem("uwc_public");
+    currentName = null;
+    currentRoom = null;
+    appendLine("system", "saved session cleared");
     return true;
   }
 
